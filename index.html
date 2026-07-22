@@ -1,143 +1,274 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-    <style>
-        body {
-            margin: 0;
-            font-family: 'Arial', sans-serif;
-            background: #0f2027;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lector AR</title>
 
-        #login-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10000;
-        }
+  <!-- A-Frame & MindAR -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-        #login-box {
-            background: #1c2c3c;
-            padding: 40px 30px;
-            border-radius: 12px;
-            color: #ffffff;
-            text-align: center;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
-        }
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-        #login-box h2 {
-            margin-bottom: 20px;
-            color: #00c896;
-        }
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
 
-        #login-box input {
-            display: block;
-            margin: 15px auto;
-            padding: 12px;
-            width: 80%;
-            border: 1px solid #00c896;
-            border-radius: 6px;
-            background: #e3f2fd;
-            color: #000;
-        }
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#0b3d2e,#146c43,#198754);
+      overflow:hidden;
+      color:#fff;
+    }
 
-        #login-btn {
-            background: #00c896;
-            color: #ffffff;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
+    /* Login */
 
-        #login-btn:hover {
-            background: #00b685;
-        }
+    #login-overlay{
+      position:fixed;
+      inset:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:rgba(0,0,0,.45);
+      backdrop-filter:blur(8px);
+      z-index:9999;
+    }
 
-        #error-msg {
-            color: #ff6b6b;
-            margin-top: 10px;
-            display: none;
-        }
+    #login-box{
+      width:90%;
+      max-width:420px;
+      padding:45px;
+      border-radius:22px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.2);
+      backdrop-filter:blur(20px);
+      box-shadow:0 15px 40px rgba(0,0,0,.35);
+      animation:fade .7s ease;
+    }
 
-        a-scene {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-    </style>
+    @keyframes fade{
+      from{
+        opacity:0;
+        transform:translateY(-25px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .logo{
+      width:100px;
+      height:100px;
+      margin:auto;
+      border-radius:100%;
+      background:linear-gradient(135deg,#00c853,#43a047);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size:42px;
+      box-shadow:0 10px 30px rgba(0,200,83,.4);
+      margin-bottom:25px;
+    }
+
+    h2{
+      text-align:center;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#d8ffe4;
+      margin-bottom:30px;
+      font-size:14px;
+    }
+
+    input{
+      width:100%;
+      padding:15px;
+      margin-bottom:18px;
+      border:none;
+      border-radius:12px;
+      background:rgba(255,255,255,.15);
+      color:white;
+      font-size:15px;
+      outline:none;
+      transition:.3s;
+    }
+
+    input::placeholder{
+      color:#e2e2e2;
+    }
+
+    input:focus{
+      background:rgba(255,255,255,.22);
+      box-shadow:0 0 0 2px #7dff9b;
+    }
+
+    #login-btn{
+      width:100%;
+      padding:15px;
+      border:none;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:16px;
+      font-weight:600;
+      color:white;
+      background:linear-gradient(135deg,#00c853,#2e7d32);
+      transition:.3s;
+    }
+
+    #login-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 12px 25px rgba(0,200,83,.35);
+    }
+
+    #error-msg{
+      display:none;
+      text-align:center;
+      color:#ffd4d4;
+      margin-top:15px;
+      font-size:14px;
+    }
+
+    a-scene{
+      position:absolute;
+      inset:0;
+      visibility:hidden;
+    }
+  </style>
 </head>
+
 <body>
-    <!-- Sistema de Login -->
-    <div id="login-overlay">
-        <div id="login-box">
-            <h2>Bienvenido al Lector AR</h2>
-            <input type="text" id="username" placeholder="Usuario">
-            <input type="password" id="password" placeholder="Contraseña">
-            <button id="login-btn">Ingresar</button>
-            <p id="error-msg">Credenciales incorrectas</p>
-        </div>
-    </div>
 
-    <!-- Escena A-Frame (inicialmente oculta) -->
-    <a-scene id="ar-scene" mindar-image="imageTargetSrc: padron-lic.mind;" color-space="sRGB"
-        renderer="colorManagement: true, physicallyCorrectLights"
-        vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
-        style="visibility: hidden;">
-        <a-assets>
-            <a-asset-item id="avatarModel" src="Logo1.glb"></a-asset-item>
-        </a-assets>
+<div id="login-overlay">
 
-        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-        <a-entity mindar-image-target="targetIndex: 0; smooth: true; smoothCount: 10; smoothTolerance: 0.01; smoothThreshold: 5">
-            <a-gltf-model rotation="0 0 0" position="0 0 0" scale="300 300 300" src="#avatarModel"
-                animation="property: position; to: 0 0 0; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate"></a-gltf-model>
-        </a-entity>
-    </a-scene>
+  <div id="login-box">
 
-    <script>
-        const VALID_USER = "admin";
-        const VALID_PASS = "1234";
+      <div class="logo">
+          Emez
+      </div>
 
-        document.getElementById('login-btn').addEventListener('click', function () {
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
+      <h2>Lector de Realidad Aumentada</h2>
 
-            if (username === VALID_USER && password === VALID_PASS) {
-                document.getElementById('login-overlay').style.display = 'none';
+      <div class="subtitle">
+          Inicia sesión para acceder al sistema
+      </div>
 
-                const scene = document.getElementById('ar-scene');
-                scene.style.visibility = 'visible';
+      <input
+        type="text"
+        id="username"
+        placeholder="👤 Usuario">
 
-                if (scene.hasLoaded) {
-                    startMindAR();
-                } else {
-                    scene.addEventListener('loaded', startMindAR);
-                }
-            } else {
-                document.getElementById('error-msg').style.display = 'block';
-            }
-        });
+      <input
+        type="password"
+        id="password"
+        placeholder="🔒 Contraseña">
 
-        function startMindAR() {
-            const scene = document.getElementById('ar-scene');
-            const arSystem = scene.systems['mindar-image-system'];
-            if (arSystem) {
-                arSystem.start();
-            }
+      <button id="login-btn">
+          Ingresar
+      </button>
+
+      <div id="error-msg">
+          Usuario o contraseña incorrectos
+      </div>
+
+  </div>
+
+</div>
+
+<!-- Escena AR -->
+
+<a-scene
+id="ar-scene"
+mindar-image="imageTargetSrc: targets.mind;"
+color-space="sRGB"
+renderer="colorManagement:true; physicallyCorrectLights:true"
+vr-mode-ui="enabled:false"
+device-orientation-permission-ui="enabled:false">
+
+    <a-assets>
+        <a-asset-item
+        id="avatarModel"
+        src="Logo1.glb">
+        </a-asset-item>
+    </a-assets>
+
+    <a-camera
+        position="0 0 0"
+        look-controls="enabled:false">
+    </a-camera>
+
+    <a-entity
+        mindar-image-target="targetIndex:0; smooth:true; smoothCount:10; smoothTolerance:0.01; smoothThreshold:5">
+
+        <a-gltf-model
+            src="#avatarModel"
+            position="0 0 0"
+            rotation="0 0 0"
+            scale="1000 1000 1000"
+            animation="property:position;
+                       to:0 0 0;
+                       dur:1000;
+                       easing:easeInOutQuad;
+                       loop:true;
+                       dir:alternate">
+        </a-gltf-model>
+
+    </a-entity>
+
+</a-scene>
+
+<script>
+
+const VALID_USER="admin";
+const VALID_PASS="1234";
+
+document.getElementById("login-btn").addEventListener("click",()=>{
+
+    const user=document.getElementById("username").value.trim();
+    const pass=document.getElementById("password").value;
+
+    if(user===VALID_USER && pass===VALID_PASS){
+
+        document.getElementById("login-overlay").style.display="none";
+
+        const scene=document.getElementById("ar-scene");
+
+        scene.style.visibility="visible";
+
+        if(scene.hasLoaded){
+            startMindAR();
+        }else{
+            scene.addEventListener("loaded",startMindAR);
         }
-    </script>
+
+    }else{
+
+        document.getElementById("error-msg").style.display="block";
+
+    }
+
+});
+
+function startMindAR(){
+
+    const scene=document.getElementById("ar-scene");
+    const arSystem=scene.systems["mindar-image-system"];
+
+    if(arSystem){
+        arSystem.start();
+    }
+
+}
+
+</script>
+
 </body>
 </html>
